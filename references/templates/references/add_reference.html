@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Add Reference</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 min-h-screen">
+
+    <!-- NAVBAR -->
+    <nav class="bg-white shadow p-4 flex justify-between items-center">
+        <div class="text-xl font-bold">Citation Manager</div>
+        <div class="space-x-4">
+            <a href="{% url 'home' %}" class="px-4 py-2 bg-gray-300 text-black rounded-lg">Home</a>
+            <a href="{% url 'view_references' %}" class="px-4 py-2 bg-blue-600 text-white rounded-lg">Saved Papers</a>
+        </div>
+    </nav>
+
+    <!-- FORM CONTAINER -->
+    <div class="max-w-xl mx-auto bg-white p-6 mt-10 shadow rounded-lg">
+        <h2 class="text-2xl font-semibold mb-6">Add Reference</h2>
+
+        <form method="POST" enctype="multipart/form-data" class="space-y-4">
+            {% csrf_token %}
+
+            <!-- Title -->
+            <div>
+                {{ form.title.label_tag }}
+                {{ form.title }}
+                {% if form.title.errors %}
+                    <p class="text-red-500 text-sm">{{ form.title.errors }}</p>
+                {% endif %}
+            </div>
+
+            <!-- Author -->
+            <div>
+                {{ form.author.label_tag }}
+                {{ form.author }}
+                {% if form.author.errors %}
+                    <p class="text-red-500 text-sm">{{ form.author.errors }}</p>
+                {% endif %}
+            </div>
+
+            <!-- Year -->
+            <div>
+                {{ form.year.label_tag }}
+                {{ form.year }}
+                {% if form.year.errors %}
+                    <p class="text-red-500 text-sm">{{ form.year.errors }}</p>
+                {% endif %}
+            </div>
+
+            <!-- Reference Type -->
+            <div>
+                {{ form.ref_type.label_tag }}
+                {{ form.ref_type }}
+                {% if form.ref_type.errors %}
+                    <p class="text-red-500 text-sm">{{ form.ref_type.errors }}</p>
+                {% endif %}
+            </div>
+
+            <!-- Pages -->
+            <div>
+                {{ form.pages.label_tag }}
+                {{ form.pages }}
+                {% if form.pages.errors %}
+                    <p class="text-red-500 text-sm">{{ form.pages.errors }}</p>
+                {% endif %}
+            </div>
+
+            <!-- DOI -->
+            <div>
+                {{ form.doi.label_tag }}
+                {{ form.doi }}
+                {% if form.doi.errors %}
+                    <p class="text-red-500 text-sm">{{ form.doi.errors }}</p>
+                {% endif %}
+            </div>
+
+            <!-- File Upload -->
+            <div>
+                {{ form.file.label_tag }}
+                {{ form.file }}
+                {% if form.file.errors %}
+                    <p class="text-red-500 text-sm">{{ form.file.errors }}</p>
+                {% endif %}
+            </div>
+
+            <!-- Submit Button -->
+            <div>
+                <button type="submit" class="w-full bg-blue-600 text-white p-2 rounded-lg hover:bg-blue-700 transition">
+                    Save Reference
+                </button>
+            </div>
+        </form>
+    </div>
+
+</body>
+</html>

@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Saved References</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100">
+
+<nav class="bg-white shadow p-4 flex justify-between items-center">
+    <a href="{% url 'home' %}" class="text-xl font-bold">Citation Manager</a>
+    <a href="{% url 'add_reference' %}" class="px-4 py-2 bg-blue-600 text-white rounded-lg">Add Reference</a>
+</nav>
+
+<div class="max-w-3xl mx-auto mt-10">
+
+    <div class="mb-6 flex justify-between items-center">
+        <h1 class="text-2xl font-bold">Saved References</h1>
+        <a href="{% url 'home' %}" class="px-4 py-2 bg-gray-300 text-black rounded-lg hover:bg-gray-400">Home</a>
+    </div>
+
+    {% if references %}
+        <div class="space-y-4">
+            {% for ref in references %}
+                <div class="bg-white p-4 shadow rounded-lg border">
+                    <h2 class="text-xl font-semibold">{{ ref.title }}</h2>
+                    <p class="text-gray-700">Author: {{ ref.author }}</p>
+                    <p class="text-gray-700">Year: {{ ref.year }}</p>
+                    <p class="text-gray-700">Type: {{ ref.ref_type }}</p>
+
+                    {% if ref.doi %}
+                        <p class="text-gray-700">DOI: {{ ref.doi }}</p>
+                    {% endif %}
+
+                    {% if ref.pages %}
+                        <p class="text-gray-700">Pages: {{ ref.pages }}</p>
+                    {% endif %}
+
+                    {% if ref.file %}
+                        <p class="text-gray-700">File: <a href="{{ ref.file.url }}" class="text-blue-600 hover:text-blue-800" target="_blank">Download</a></p>
+                    {% endif %}
+
+                    <div class="mt-4 pt-4 border-t border-gray-200">
+                        <a href="{% url 'update_reference' ref.id %}" class="text-blue-600 hover:text-blue-800 mr-4">Edit</a>
+                        <a href="{% url 'delete_reference' ref.id %}" class="text-red-600 hover:text-red-800">Delete</a>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p class="text-gray-600">No references saved yet.</p>
+    {% endif %}
+</div>
+
+</body>
+</html>
