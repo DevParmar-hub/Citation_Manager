@@ -1,56 +1,102 @@
+{% load citation_tags %}
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
+
     <meta charset="UTF-8">
-    <title>Saved References</title>
+    <title>View References</title>
+
     <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .citation-output {
+            background-color: #f4f4f5;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            white-space: pre-wrap;
+            word-break: break-all;
+        }
+    </style>
 </head>
+
 <body class="bg-gray-100">
 
-<nav class="bg-white shadow p-4 flex justify-between items-center">
-    <a href="{% url 'home' %}" class="text-xl font-bold">Citation Manager</a>
-    <a href="{% url 'add_reference' %}" class="px-4 py-2 bg-blue-600 text-white rounded-lg">Add Reference</a>
-</nav>
+    <nav class="bg-white shadow p-4 flex justify-between items-center">
+        <h1 class="text-xl font-bold text-gray-800">All References</h1>
 
-<div class="max-w-3xl mx-auto mt-10">
+        <a href="{% url 'home' %}"
+            class="px-3 py-1 bg-orange-600 text-white rounded hover:bg-orange-700 transition duration-150">
+            Home
+        </a>
+    </nav>
 
-    <div class="mb-6 flex justify-between items-center">
-        <h1 class="text-2xl font-bold">Saved References</h1>
-        <a href="{% url 'home' %}" class="px-4 py-2 bg-gray-300 text-black rounded-lg hover:bg-gray-400">Home</a>
+    <div class="max-w-4xl mx-auto mt-10">
+
+        <h1 class="text-3xl font-bold mb-6 text-gray-800 hidden">All References</h1>
+
+        <div class="space-y-6">
+            {% for reference in references %}
+            <div class="reference-card p-6 border rounded-xl bg-white shadow-lg">
+                <h2 class="text-xl font-semibold text-blue-500">{{ reference.title }}</h2>
+                <p class="text-gray-700 mt-1">{{ reference.author }} ({{ reference.year }})</p>
+
+                <hr class="my-4 border-gray-200">
+
+                <div class="mt-4 space-x-2 flex items-center">
+                    <span class="text-sm font-medium text-gray-600 mr-2">Show Format:</span>
+                    <button onclick="toggleFormat({{ reference.id }}, 'bibtex')"
+                        class="px-3 py-1 bg-blue-500 text-white text-sm font-medium rounded-full hover:bg-blue-600 transition duration-150 ease-in-out">BibTeX</button>
+                    <button onclick="toggleFormat({{ reference.id }}, 'ieee')"
+                        class="px-3 py-1 bg-green-500 text-white text-sm font-medium rounded-full hover:bg-green-600 transition duration-150 ease-in-out">IEEE</button>
+                    <button onclick="toggleFormat({{ reference.id }}, 'mla')"
+                        class="px-3 py-1 bg-red-500 text-white text-sm font-medium rounded-full hover:bg-red-600 transition duration-150 ease-in-out">MLA</button>
+                </div>
+
+                <div class="mt-4 pt-3 border-t border-gray-100 flex items-center space-x-4">
+                    <a href="{% url 'update_reference' reference.id %}"
+                        class="text-sm font-medium text-blue-600 hover:text-orange-800 transition">Edit Reference</a>
+                    <span class="text-gray-400">|</span>
+                    <a href="{% url 'delete_reference' reference.id %}"
+                        class="text-sm font-medium text-red-600 hover:text-red-800 transition">Delete Reference</a>
+                </div>
+
+                <div id="formatted-{{ reference.id }}" class="mt-4 citation-output hidden">
+                    <p id="bibtex-{{ reference.id }}" class="text-sm font-mono hidden">
+                        <strong class="block text-gray-800 mb-1">BibTeX:</strong>
+                        {{ reference|format_reference:"bibtex" }}
+                    </p>
+                    <p id="ieee-{{ reference.id }}" class="text-sm font-mono hidden">
+                        <strong class="block text-gray-800 mb-1">IEEE:</strong>
+                        {{ reference|format_reference:"ieee" }}
+                    </p>
+                    <p id="mla-{{ reference.id }}" class="text-sm font-mono hidden">
+                        <strong class="block text-gray-800 mb-1">MLA:</strong>
+                        {{ reference|format_reference:"mla" }}
+                    </p>
+                </div>
+            </div>
+            {% endfor %}
+
+            {% if not references %}
+            <p class="text-center text-gray-500 py-10">No references saved yet.</p>
+            {% endif %}
+        </div>
     </div>
 
-    {% if references %}
-        <div class="space-y-4">
-            {% for ref in references %}
-                <div class="bg-white p-4 shadow rounded-lg border">
-                    <h2 class="text-xl font-semibold">{{ ref.title }}</h2>
-                    <p class="text-gray-700">Author: {{ ref.author }}</p>
-                    <p class="text-gray-700">Year: {{ ref.year }}</p>
-                    <p class="text-gray-700">Type: {{ ref.ref_type }}</p>
+    <script>
+        function toggleFormat(id, style) {
+            const outputContainer = document.getElementById('formatted-' + id);
+            const allCitations = outputContainer.querySelectorAll('p');
+            allCitations.forEach(citation => citation.classList.add('hidden'));
 
-                    {% if ref.doi %}
-                        <p class="text-gray-700">DOI: {{ ref.doi }}</p>
-                    {% endif %}
+            outputContainer.classList.remove('hidden');
+            const selected = document.getElementById(style + '-' + id);
+            if (selected) selected.classList.remove('hidden');
 
-                    {% if ref.pages %}
-                        <p class="text-gray-700">Pages: {{ ref.pages }}</p>
-                    {% endif %}
-
-                    {% if ref.file %}
-                        <p class="text-gray-700">File: <a href="{{ ref.file.url }}" class="text-blue-600 hover:text-blue-800" target="_blank">Download</a></p>
-                    {% endif %}
-
-                    <div class="mt-4 pt-4 border-t border-gray-200">
-                        <a href="{% url 'update_reference' ref.id %}" class="text-blue-600 hover:text-blue-800 mr-4">Edit</a>
-                        <a href="{% url 'delete_reference' ref.id %}" class="text-red-600 hover:text-red-800">Delete</a>
-                    </div>
-                </div>
-            {% endfor %}
-        </div>
-    {% else %}
-        <p class="text-gray-600">No references saved yet.</p>
-    {% endif %}
-</div>
-
+            const card = outputContainer.closest('.reference-card');
+            if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+    </script>
 </body>
+
 </html>
